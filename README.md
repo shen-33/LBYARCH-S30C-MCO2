@@ -33,7 +33,7 @@ Each image size was benchmarked over **30 iterations**, timing only the conversi
 
 ### Performance Analysis
 
-1. **Linear Scaling with Pixel Count ($O(W \times H)$):**
+1. **Linear Scaling with Pixel Count (O(W X H)):**
    Both implementations make a single pass over all $W \times H$ pixels. Increasing the image size by $100\times$ from `10×10` (100 pixels) to `100×100` (10,000 pixels) and `1000×1000` (1,000,000 pixels) scales execution time almost proportionally by $\sim 100\times$ at each step for both C (`0.000200 ms` $\rightarrow$ `0.022757 ms` $\rightarrow$ `1.922007 ms`) and x86-64 (`0.000447 ms` $\rightarrow$ `0.045150 ms` $\rightarrow$ `4.377107 ms`).
 
 2. **C vs. x86-64 Assembly Performance (~2.1× Difference):**
@@ -59,4 +59,4 @@ Each image size was benchmarked over **30 iterations**, timing only the conversi
 
 ## 3. Video Walkthrough
 
-- **Demo Video (5–10 mins):** [Insert YouTube / Google Drive link here]
+- **Demo Video (5–10 mins):** (https://drive.google.com/file/d/1IOey7WRqSGqKkqb96quHc1bnN2udK1NJ/view?usp=sharing)
