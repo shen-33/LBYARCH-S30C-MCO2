@@ -7,8 +7,10 @@
 
 #define RUNS 30
 
+// x86-64 assembly implementation (scalar SIMD)
 extern void imgCvtGrayIntToDouble(int height, int width, const uint8_t *in, double *out);
 
+// C reference implementation: f = i / 255.0
 void imgCvtGrayIntToDouble_C(int height, int width, const uint8_t *in, double *out) {
     size_t total = (size_t)height * (size_t)width;
     for (size_t i = 0; i < total; i++) {
@@ -16,10 +18,12 @@ void imgCvtGrayIntToDouble_C(int height, int width, const uint8_t *in, double *o
     }
 }
 
+// Convert QPC tick delta to milliseconds (integer subtraction avoids precision loss)
 double elapsed_ms(LARGE_INTEGER start, LARGE_INTEGER end, LARGE_INTEGER freq) {
     return (double)(end.QuadPart - start.QuadPart) * 1000.0 / (double)freq.QuadPart;
 }
 
+// Verify C and x86-64 outputs match within tolerance
 int check_correctness(size_t total, const double *c_out, const double *asm_out) {
     for (size_t i = 0; i < total; i++) {
         if (fabs(c_out[i] - asm_out[i]) > 1e-9) {
@@ -29,6 +33,7 @@ int check_correctness(size_t total, const double *c_out, const double *asm_out) 
     return 1;
 }
 
+// Print converted 2D grayscale matrix (2 decimal places)
 void print_matrix(int height, int width, const double *img) {
     for (int r = 0; r < height; r++) {
         for (int c = 0; c < width; c++) {
@@ -39,6 +44,7 @@ void print_matrix(int height, int width, const double *img) {
     }
 }
 
+// Option 1: collect dimensions and pixel values from user, then convert and verify
 void run_manual(void) {
     int height, width;
     printf("Enter height and width: ");
@@ -69,6 +75,7 @@ void run_manual(void) {
             free(out_asm);
             return;
         }
+        // Consume optional comma/whitespace separator and clamp to uint8 range
         if (i + 1 < total) {
             scanf(" ,");
         }
@@ -91,6 +98,7 @@ void run_manual(void) {
     free(out_asm);
 }
 
+// Option 2: run 3x4 spec sample and 30-run benchmarks (10x10, 100x100, 1000x1000)
 void run_benchmarks(void) {
     printf("=== Sample 3x4 Specification Test ===\n");
     uint8_t sample_in[12] = {
@@ -129,10 +137,12 @@ void run_benchmarks(void) {
             continue;
         }
 
+        // Initialize random input pixels (excluded from timing)
         for (size_t i = 0; i < total; i++) {
             in[i] = (uint8_t)(rand() % 256);
         }
 
+        // Time C reference function over RUNS iterations
         double total_c_ms = 0.0, min_c_ms = 1e30, max_c_ms = 0.0;
         int c_runs = 0;
         for (int r = 0; r < RUNS; r++) {
@@ -147,6 +157,7 @@ void run_benchmarks(void) {
             c_runs++;
         }
 
+        // Time x86-64 assembly function over RUNS iterations
         double total_asm_ms = 0.0, min_asm_ms = 1e30, max_asm_ms = 0.0;
         int asm_runs = 0;
         for (int r = 0; r < RUNS; r++) {
