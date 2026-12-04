@@ -1,4 +1,4 @@
-# Grayscale Image Conversion (`uint8` to `double`) — C & x86-64 Assembly
+# Grayscale Image Conversion (`uint8` to `double`) — C & x86-64 Assembly by Lance Dimalanta and Shen Tang
 
 This project converts an 8-bit unsigned integer grayscale image (`0–255`) into a double-precision floating-point representation (`0.0–1.0`) using the mapping:
 
