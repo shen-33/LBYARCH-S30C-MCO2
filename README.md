@@ -27,9 +27,9 @@ Each image size was benchmarked over **30 iterations**, timing only the conversi
 
 | Image Size | Total Pixels | Avg Execution Time — C (ms) | Avg Execution Time — x86-64 (ms) | Correctness |
 | :--- | :---: | :---: | :---: | :---: |
-| 10 × 10 | 100 | 0.000203 | 0.000450 | PASSED |
-| 100 × 100 | 10,000 | 0.020837 | 0.043627 | PASSED |
-| 1000 × 1000 | 1,000,000 | 1.988853 | 4.295047 | PASSED |
+| 10 × 10 | 100 | 0.000200 | 0.000447 | PASSED |
+| 100 × 100 | 10,000 | 0.022757 | 0.045150 | PASSED |
+| 1000 × 1000 | 1,000,000 | 1.922007 | 4.377107 | PASSED |
 
 ### Performance Analysis
 
