@@ -9,11 +9,14 @@ section .text
 ; void imgCvtGrayIntToDouble(int height, int width, const uint8_t *in, double *out)
 ; ecx = height, edx = width, r8 = in, r9 = out
 imgCvtGrayIntToDouble:
+    test ecx, ecx
+    jle .done
+    test edx, edx
+    jle .done
+
     movsxd rax, ecx
     movsxd r10, edx
     imul rax, r10
-    test rax, rax
-    jle .done
 
     movsd xmm1, [divisor]
     xor r10, r10

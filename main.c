@@ -16,11 +16,8 @@ void imgCvtGrayIntToDouble_C(int height, int width, const uint8_t *in, double *o
     }
 }
 
-double get_time_ms(void) {
-    LARGE_INTEGER freq, count;
-    QueryPerformanceFrequency(&freq);
-    QueryPerformanceCounter(&count);
-    return (double)count.QuadPart * 1000.0 / (double)freq.QuadPart;
+double elapsed_ms(LARGE_INTEGER start, LARGE_INTEGER end, LARGE_INTEGER freq) {
+    return (double)(end.QuadPart - start.QuadPart) * 1000.0 / (double)freq.QuadPart;
 }
 
 int check_correctness(size_t total, const double *c_out, const double *asm_out) {
@@ -112,6 +109,8 @@ void run_benchmarks(void) {
 
     printf("=== Performance Benchmark (%d runs each) ===\n", RUNS);
     int sizes[3] = {10, 100, 1000};
+    LARGE_INTEGER freq;
+    QueryPerformanceFrequency(&freq);
     srand((unsigned int)time(NULL));
 
     for (int s = 0; s < 3; s++) {
@@ -134,28 +133,42 @@ void run_benchmarks(void) {
             in[i] = (uint8_t)(rand() % 256);
         }
 
-        double total_c_ms = 0.0;
+        double total_c_ms = 0.0, min_c_ms = 1e30, max_c_ms = 0.0;
+        int c_runs = 0;
         for (int r = 0; r < RUNS; r++) {
-            double start = get_time_ms();
+            LARGE_INTEGER start, end;
+            QueryPerformanceCounter(&start);
             imgCvtGrayIntToDouble_C(h, w, in, out_c);
-            double end = get_time_ms();
-            total_c_ms += (end - start);
+            QueryPerformanceCounter(&end);
+            double dt = elapsed_ms(start, end, freq);
+            total_c_ms += dt;
+            if (dt < min_c_ms) min_c_ms = dt;
+            if (dt > max_c_ms) max_c_ms = dt;
+            c_runs++;
         }
 
-        double total_asm_ms = 0.0;
+        double total_asm_ms = 0.0, min_asm_ms = 1e30, max_asm_ms = 0.0;
+        int asm_runs = 0;
         for (int r = 0; r < RUNS; r++) {
-            double start = get_time_ms();
+            LARGE_INTEGER start, end;
+            QueryPerformanceCounter(&start);
             imgCvtGrayIntToDouble(h, w, in, out_asm);
-            double end = get_time_ms();
-            total_asm_ms += (end - start);
+            QueryPerformanceCounter(&end);
+            double dt = elapsed_ms(start, end, freq);
+            total_asm_ms += dt;
+            if (dt < min_asm_ms) min_asm_ms = dt;
+            if (dt > max_asm_ms) max_asm_ms = dt;
+            asm_runs++;
         }
 
         int ok = check_correctness(total, out_c, out_asm);
         printf("Size: %dx%d (%zu pixels)\n", h, w, total);
-        printf("  Avg C Time      : %.6f ms\n", total_c_ms / RUNS);
-        printf("  Avg x86-64 Time : %.6f ms\n", total_asm_ms / RUNS);
-        printf("  Sample Pixels   : in[0]=%u -> C=%.4f, ASM=%.4f\n", in[0], out_c[0], out_asm[0]);
-        printf("  Correctness     : %s\n\n", ok ? "PASSED" : "FAILED");
+        printf("  C      (%d runs) : Avg = %.6f ms | Min = %.6f ms | Max = %.6f ms | Total = %.6f ms\n",
+               c_runs, total_c_ms / c_runs, min_c_ms, max_c_ms, total_c_ms);
+        printf("  x86-64 (%d runs) : Avg = %.6f ms | Min = %.6f ms | Max = %.6f ms | Total = %.6f ms\n",
+               asm_runs, total_asm_ms / asm_runs, min_asm_ms, max_asm_ms, total_asm_ms);
+        printf("  Sample Pixels    : in[0]=%u -> C=%.4f, ASM=%.4f\n", in[0], out_c[0], out_asm[0]);
+        printf("  Correctness      : %s\n\n", ok ? "PASSED" : "FAILED");
 
         free(in);
         free(out_c);
